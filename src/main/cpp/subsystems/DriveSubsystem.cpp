@@ -10,12 +10,15 @@ DriveSubsystem::DriveSubsystem() {}
 //fieldRelative always true in swervedrive
 void DriveSubsystem::Drive(double vx, double vy, double rot, bool fieldRelative) {
   frc::ChassisSpeeds speeds;
+
+  double xSpeedLimit = vx * ModuleConstants::speedMultiplier;
+  double ySpeedLimit = vy * ModuleConstants::speedMultiplier;
   
   if (fieldRelative) {
-    speeds = frc::ChassisSpeeds::FromFieldRelativeSpeeds(units::meters_per_second_t(vx), units::meters_per_second_t(vy), units::radians_per_second_t(rot), QuestNav::getInstance().getRotation2d());
+    speeds = frc::ChassisSpeeds::FromFieldRelativeSpeeds(units::meters_per_second_t(xSpeedLimit), units::meters_per_second_t(ySpeedLimit), units::radians_per_second_t(rot), QuestNav::getInstance().getRotation2d());
   }
   else {
-    speeds = frc::ChassisSpeeds{units::meters_per_second_t(vx), units::meters_per_second_t(vy), units::radians_per_second_t(rot)};
+    speeds = frc::ChassisSpeeds{units::meters_per_second_t(xSpeedLimit), units::meters_per_second_t(ySpeedLimit), units::radians_per_second_t(rot)};
   }
 
   auto states = kinematics.ToSwerveModuleStates(speeds);

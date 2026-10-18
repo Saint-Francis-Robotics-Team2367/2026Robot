@@ -30,6 +30,8 @@ namespace ModuleConstants {
     static constexpr double kWheelDiameter = 4.0; // inches
     static constexpr double moduleMaxMPS = 5.2154328; //meters per second
     static constexpr double moduleMaxRot = 2.0; // rad
+
+    static constexpr double speedMultiplier = 0.75;
 }
 
 namespace MathConstants {

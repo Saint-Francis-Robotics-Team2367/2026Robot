@@ -40,8 +40,6 @@ void Robot::RobotPeriodic() {
   frc::SmartDashboard::PutNumber("ty", m_container.turretCam.ty);
   frc::SmartDashboard::PutNumber("Turret Angle", m_container.m_turret.getCurrentMotorAngle());
   frc::SmartDashboard::PutBoolean("Has Target", m_container.turretCam.hasTarget);
-  frc::SmartDashboard::PutNumber("Back Left Motor", m_container.mDeployIntake.backLeftMotor.GetPosition().GetValueAsDouble());
-  frc::SmartDashboard::PutNumber("back right mnotor", m_container.mDeployIntake.backRightMotor.GetPosition().GetValueAsDouble());
 }
 
 /**
@@ -49,9 +47,7 @@ void Robot::RobotPeriodic() {
  * can use it to reset any subsystem information you want to clear when the
  * robot is disabled.
  */
-void Robot::DisabledInit() {
-  // m_container.mDeployIntake.retract();
-}
+void Robot::DisabledInit() {}
 
 void Robot::DisabledPeriodic() {}
 
@@ -60,11 +56,11 @@ void Robot::DisabledPeriodic() {}
  * RobotContainer} class.
  */
 void Robot::AutonomousInit() {
-  // m_autonomousCommand = m_container.GetAutonomousCommand();
+  m_autonomousCommand = m_container.GetAutonomousCommand();
 
-  // if (m_autonomousCommand) {
-  //   frc2::CommandScheduler::GetInstance().Schedule(m_autonomousCommand.value());
-  // }
+  if (m_autonomousCommand) {
+    frc2::CommandScheduler::GetInstance().Schedule(m_autonomousCommand.value());
+  }
 }
 
 void Robot::AutonomousPeriodic() {}
@@ -79,9 +75,9 @@ void Robot::TeleopInit() {
   // teleop starts running. If you want the autonomous to
   // continue until interrupted by another command, remove
   // this line or comment it out.
-  // if (m_autonomousCommand) {
-  //   m_autonomousCommand->Cancel();
-  // }
+  if (m_autonomousCommand) {
+    m_autonomousCommand->Cancel();
+  }
 }
 
 /**
