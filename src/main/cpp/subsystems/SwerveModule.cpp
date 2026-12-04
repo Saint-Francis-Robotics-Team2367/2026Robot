@@ -99,11 +99,22 @@ void SwerveModule::invertModule(ctre::phoenix6::signals::InvertedValue value, bo
 
 //determines setpoint
 void SwerveModule::setDesiredState(frc::SwerveModuleState& state) {
-    auto optimizedState = frc::SwerveModuleState::Optimize(state, units::radian_t(encoder.GetAbsolutePosition().GetValueAsDouble() * MathConstants::TWO_PI));
+    // Use the steer motor's own sensor as the current angle. The steer PID runs in the motor's
+    // frame, so optimizing against the CANcoder instead lets the two disagree whenever the
+    // motor was zeroed slightly off, which makes Optimize flip the target by 180 deg repeatedly.
+    double currentTurns = steerMotor.GetPosition().GetValueAsDouble() / ModuleConstants::kSteerGearRatio; // wheel turns, unwrapped
+    frc::Rotation2d currentAngle{units::turn_t(currentTurns)};
+
+    auto optimizedState = frc::SwerveModuleState::Optimize(state, currentAngle);
     frc::SmartDashboard::PutNumber("encoder pos", encoder.GetAbsolutePosition().GetValueAsDouble());
 
+    // Pick the equivalent target closest to where the module already is, so it never unwinds
+    // a full rotation to reach an angle that is only a few degrees away.
+    double targetTurns = optimizedState.angle.Radians().value() / MathConstants::TWO_PI;
+    double deltaTurns = std::remainder(targetTurns - currentTurns, 1.0);
+
     setMotor(VELOCITY, DRIVE, optimizedState.speed.value());
-    setMotor(POSITION, STEER, ((optimizedState.angle.Radians().value()) / (2 * M_PI) * ModuleConstants::kSteerGearRatio));
+    setMotor(POSITION, STEER, (currentTurns + deltaTurns) * ModuleConstants::kSteerGearRatio);
 }
 
 frc::SwerveModulePosition SwerveModule::getPosition() {
@@ -114,7 +125,11 @@ frc::SwerveModulePosition SwerveModule::getPosition() {
 }
 
 void SwerveModule::zeroModule() {
-    double absPos = encoder.GetAbsolutePosition().GetValueAsDouble();
+    // Without waiting, the first read can return 0 before any CAN frame has arrived, which
+    // zeroes the steer motor to the wrong angle.
+    auto& absSignal = encoder.GetAbsolutePosition();
+    absSignal.WaitForUpdate(0.5_s);
+    double absPos = absSignal.GetValueAsDouble();
     double corrected = absPos - moduleOffset;
 
     corrected = std::fmod(corrected, 1.0);
