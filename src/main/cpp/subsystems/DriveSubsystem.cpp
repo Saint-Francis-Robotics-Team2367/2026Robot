@@ -71,6 +71,11 @@ void DriveSubsystem::initModules() {
   backLeft.initHardware();
   backRight.initHardware();
 
+  // Front right's steer motor turns the opposite way from its CANcoder (wheel went 60 deg left
+  // when commanded 60 deg right). Flip the steer direction before zeroing so the motor's
+  // position, which is seeded from the CANcoder, agrees with physical wheel direction.
+  frontRight.invertModule(ctre::phoenix6::signals::InvertedValue::CounterClockwise_Positive, true, false);
+
   frontLeft.zeroModule();
   frontRight.zeroModule();
   backLeft.zeroModule();
